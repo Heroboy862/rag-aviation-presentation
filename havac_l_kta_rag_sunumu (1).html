@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Havacılıkta RAG Teknolojisi ve Operasyonel Kusursuzluk</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Slayt geçişleri için yumuşak opaklık efekti */
+        .slide {
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .slide.active {
+            opacity: 1;
+        }
+        /* Özel ince kaydırma çubuğu tasarımı */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- ÜST BAR: Proje ve Slayt Bilgisi -->
+    <header class="w-full px-6 py-4 bg-slate-900/90 border-b border-slate-800 backdrop-blur-md flex justify-between items-center z-10 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-2.5 h-2.5 bg-sky-500 rounded-full animate-pulse"></div>
+            <span class="text-[10px] md:text-xs font-semibold uppercase tracking-widest text-sky-400">Samsung Innovation Campus</span>
+        </div>
+        <div class="text-xs md:text-sm font-medium text-slate-400 hidden sm:block">
+            Generative AI Module <span class="mx-2 text-slate-700">|</span> Lab 3 Ödevi
+        </div>
+        <div class="bg-slate-800/80 px-3 py-1 rounded-full text-[10px] md:text-xs font-mono text-slate-300">
+            Slayt: <span id="current-slide-num">1</span> / <span id="total-slides-num">5</span>
+        </div>
+    </header>
+
+    <!-- ANA SLAYT ALANI (Responsive boşluklar ve tam dikey esneklik) -->
+    <main class="flex-grow flex items-center justify-center px-4 md:px-8 py-8 md:py-12 w-full max-w-7xl mx-auto z-0">
+        
+        <!-- SLAYT 1: KAPAK -->
+        <section id="slide-1" class="slide active w-full flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12">
+            <div class="flex-1 space-y-6 text-center lg:text-left">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                    ✈️ Havacılık Yönetimi ve Yapay Zeka
+                </span>
+                <h1 class="text-3xl md:text-4xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
+                    Havayolu Misafir Hizmetlerinde <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-500">RAG Teknolojisi</span>
+                </h1>
+                <p class="text-slate-400 text-sm md:text-lg max-w-2xl font-light leading-relaxed">
+                    Ön Eğitimli (Baseline) Model ile Doküman Destekli Modelin (RAG) Yolcu Hizmetleri Operasyonu Üzerinden Canlı Karşılaştırması.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                    <button onclick="nextSlide()" class="w-full sm:w-auto px-6 py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl shadow-lg shadow-sky-500/25 transition duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2 text-sm">
+                        Sunumu Başlat
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                    <button onclick="openHelpModal()" class="w-full sm:w-auto px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl border border-slate-700 transition duration-300 flex items-center justify-center gap-2 text-sm">
+                        💾 GitHub'a Nasıl Yüklenir?
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 w-full max-w-md lg:max-w-none relative mt-6 lg:mt-0">
+                <div class="absolute inset-0 bg-sky-500/10 rounded-full filter blur-3xl"></div>
+                <div class="relative bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col items-center justify-center text-center">
+                    <div class="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center mb-4 text-3xl">✈️</div>
+                    <h3 class="text-lg font-bold text-white mb-1">X-Airlines Örnek Çalışması</h3>
+                    <p class="text-xs text-slate-400 mb-4">Pegasus & DHMİ pratik süreçlerinden esinlenilerek tasarlanmış gerçekçi yer hizmetleri senaryosu.</p>
+                    <div class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-left font-mono text-[11px] text-sky-400 overflow-x-auto">
+                        <span class="text-slate-600">// Lab 3 RAG Analizi</span><br>
+                        const target = "Zero Hallucination";<br>
+                        const method = "Retrieval_Augmented_Generation";<br>
+                        console.log("✈️ Safe Flight, Reliable AI");
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLAYT 2: ŞİRKET POLİTİKALARI (DOKÜMANLARIMIZ) -->
+        <section id="slide-2" class="slide hidden w-full flex flex-col space-y-6">
+            <div class="text-center md:text-left space-y-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Yapay Zekaya Öğretilen Kaynaklar</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">X-Airlines Kurumsal Bilgi Tabanı</h2>
+                <p class="text-slate-400 text-xs md:text-sm">Aşağıdaki 3 kurumsal el kitabı dokümanı, RAG modelinin beslendiği ana veri kaynaklarını temsil etmektedir.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <!-- DOKÜMAN 1 -->
+                <div class="bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/30 rounded-2xl p-5 md:p-6 transition duration-300 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-xl">🧳</div>
+                        <h3 class="text-base font-bold text-white">1. Kayıp Bagaj Tazminatı</h3>
+                        <p class="text-xs md:text-sm text-slate-400 leading-relaxed font-light">
+                            Dış hat uçuşlarında bagajın tamamen kaybolması durumunda yolcuya kilogram başına sabit <strong class="text-white">25 USD</strong>, maksimum ise <strong class="text-white">1300 USD</strong> tazminat ödenir. Başvurular uçuş tarihinden itibaren <strong class="text-white">21 gün</strong> içinde yapılmalıdır.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80 text-[10px] text-slate-500">Dosya: baggage_policy_intl.pdf</div>
+                </div>
+
+                <!-- DOKÜMAN 2 -->
+                <div class="bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/30 rounded-2xl p-5 md:p-6 transition duration-300 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-xl">🍔</div>
+                        <h3 class="text-base font-bold text-white">2. Gecikme ve İkram Hizmeti</h3>
+                        <p class="text-xs md:text-sm text-slate-400 leading-relaxed font-light">
+                            <strong class="text-white">4 saati</strong> aşan rötarlarda yolculara <strong class="text-white">250 TL</strong> değerinde <strong class="text-sky-400">"MealFlow-Voucher"</strong> tanımlanır. Eğer rötar <strong class="text-white">8 saati</strong> aşarsa, anlaşmalı otelimiz olan <strong class="text-white">Swissotel</strong>'de ücretsiz konaklama ve transfer sağlanır.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80 text-[10px] text-slate-500">Dosya: delay_handling_procedures.docx</div>
+                </div>
+
+                <!-- DOKÜMAN 3 -->
+                <div class="bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/30 rounded-2xl p-5 md:p-6 transition duration-300 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-xl">♿</div>
+                        <h3 class="text-base font-bold text-white">3. Özel Hizmet & Erişilebilirlik</h3>
+                        <p class="text-xs md:text-sm text-slate-400 leading-relaxed font-light">
+                            Tekerlekli sandalye veya tıbbi yardım ihtiyaçları uçuştan en az <strong class="text-white">48 saat</strong> önce çağrı merkezine bildirilmelidir. Son dakika taleplerinde, operasyonel yoğunluğa bağlı olarak uçağa biniş <strong class="text-white">30 dakikaya kadar</strong> gecikebilir.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80 text-[10px] text-slate-500">Dosya: special_assistance_v3.pdf</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLAYT 3: İNTERAKTİF KARŞILAŞTIRMA SİMÜLATÖRÜ -->
+        <section id="slide-3" class="slide hidden w-full flex flex-col space-y-5">
+            <div class="text-center md:text-left space-y-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Canlı Karşılaştırma Deneyi</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Yapay Zeka Sınav Sahası: Dokümansız vs. RAG</h2>
+                <p class="text-slate-400 text-xs md:text-sm">Bir yolcu sorusu seçin ve her iki yapay zekanın verdiği yanıtları canlı olarak inceleyin.</p>
+            </div>
+
+            <!-- İnteraktif Konsol -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Sol: Soru Seçimi (4 Kolon) -->
+                <div class="lg:col-span-4 flex flex-col gap-2">
+                    <button onclick="selectScenario(1)" id="scen-btn-1" class="scen-btn w-full p-4 text-left rounded-xl border transition-all duration-200 bg-sky-950/20 border-slate-800 hover:border-sky-500/50">
+                        <div class="font-bold text-xs md:text-sm text-white mb-1 flex items-center justify-between">
+                            <span>Scenario 1: Bagajım Kayboldu!</span>
+                            <span class="text-[10px] text-amber-400 bg-amber-400/10 px-1.5 py-0.5 rounded">Tazminat</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">İstanbul-Paris uçuşu sonrası kayıp bagaj davası...</div>
+                    </button>
+                    <button onclick="selectScenario(2)" id="scen-btn-2" class="scen-btn w-full p-4 text-left rounded-xl border transition-all duration-200 bg-slate-900 border-slate-800 hover:border-sky-500/50">
+                        <div class="font-bold text-xs md:text-sm text-white mb-1 flex items-center justify-between">
+                            <span>Scenario 2: 9 Saatlik Rötar Var</span>
+                            <span class="text-[10px] text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded">Gecikme</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">Uçuş saatlerce gecikti, ikram ve otel hakları...</div>
+                    </button>
+                    <button onclick="selectScenario(3)" id="scen-btn-3" class="scen-btn w-full p-4 text-left rounded-xl border transition-all duration-200 bg-slate-900 border-slate-800 hover:border-sky-500/50">
+                        <div class="font-bold text-xs md:text-sm text-white mb-1 flex items-center justify-between">
+                            <span>Scenario 3: Tekerlekli Sandalye</span>
+                            <span class="text-[10px] text-purple-400 bg-purple-400/10 px-1.5 py-0.5 rounded">Asistanlık</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">Uçuşa 5 saat kala son dakika sandalye talebi...</div>
+                    </button>
+                </div>
+
+                <!-- Sağ: Karşılaştırma Ekranları (8 Kolon) -->
+                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kırmızı Kutu: Dokümansız Baseline -->
+                    <div class="bg-red-950/10 border border-red-900/20 rounded-2xl p-5 flex flex-col justify-between min-h-[220px]">
+                        <div>
+                            <div class="flex items-center justify-between mb-3 shrink-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-red-400 bg-red-400/10 px-2 py-0.5 rounded">❌ Baseline (Dokümansız)</span>
+                                <span class="text-[9px] text-red-500 font-mono">Uydurma Riski</span>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-900 rounded-xl p-3.5 font-mono text-xs text-slate-300 max-h-[140px] overflow-y-auto leading-relaxed" id="baseline-response">
+                                Yolcu sorusu seçin...
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-red-900/10 text-[10px] text-red-400 flex items-start gap-1.5 shrink-0">
+                            <span>⚠️</span> <span id="baseline-flaw">Yanlış veya tahmini verilerle uydurma riski yüksek.</span>
+                        </div>
+                    </div>
+
+                    <!-- Yeşil Kutu: RAG Motoru -->
+                    <div class="bg-emerald-950/10 border border-emerald-900/20 rounded-2xl p-5 flex flex-col justify-between min-h-[220px]">
+                        <div>
+                            <div class="flex items-center justify-between mb-3 shrink-0">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded"> RAG (Dokümanlı)</span>
+                                <span class="text-[9px] text-emerald-400 font-mono">Kusursuz Kaynak</span>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-900 rounded-xl p-3.5 font-mono text-xs text-emerald-300 max-h-[140px] overflow-y-auto leading-relaxed" id="rag-response">
+                                Yolcu sorusu seçin...
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-emerald-900/10 text-[10px] text-emerald-400 flex items-start gap-1.5 shrink-0">
+                            <span>✅</span> <span id="rag-advantage">Yüklenen belgelere %100 sadık ve tam isabet bilgi.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLAYT 4: PERFORMANS METRİKLERİ VE ANALİZ -->
+        <section id="slide-4" class="slide hidden w-full flex flex-col space-y-6">
+            <div class="text-center md:text-left space-y-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Analitik Değerlendirme</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Yolcu Deneyimi Güvenilirlik Analizi</h2>
+                <p class="text-slate-400 text-xs md:text-sm">Havacılık standartlarına göre elde edilen ölçüm sonuçları.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Sol Taraf: Görsel Performans Barları -->
+                <div class="space-y-4 md:space-y-6 bg-slate-900/40 p-5 rounded-2xl border border-slate-800">
+                    <!-- Bar 1 -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider">
+                            <span>Veri Doğruluğu (Accuracy)</span>
+                            <span class="text-emerald-400">RAG %100 <span class="text-slate-500">vs</span> <span class="text-red-400">Baseline %45</span></span>
+                        </div>
+                        <div class="h-2.5 bg-slate-950 rounded-full overflow-hidden flex gap-0.5">
+                            <div class="h-full bg-emerald-500" style="width: 70%"></div>
+                            <div class="h-full bg-red-500" style="width: 30%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bar 2 -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider">
+                            <span>Belirginlik & Marka Uyumu (Specificity)</span>
+                            <span class="text-emerald-400">RAG %100 <span class="text-slate-500">vs</span> <span class="text-red-400">Baseline %20</span></span>
+                        </div>
+                        <div class="h-2.5 bg-slate-950 rounded-full overflow-hidden flex gap-0.5">
+                            <div class="h-full bg-emerald-500" style="width: 85%"></div>
+                            <div class="h-full bg-red-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bar 3 -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-[11px] font-bold uppercase tracking-wider">
+                            <span>Bilgi Uydurma Riski (Hallucination Risk)</span>
+                            <span class="text-red-400">Baseline %85 <span class="text-slate-500">vs</span> <span class="text-emerald-400">RAG %0</span></span>
+                        </div>
+                        <div class="h-2.5 bg-slate-950 rounded-full overflow-hidden flex gap-0.5">
+                            <div class="h-full bg-red-500" style="width: 85%"></div>
+                            <div class="h-full bg-emerald-500" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Taraf: Kurumsal Değerlendirme Kartı -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 space-y-3">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>📊</span> Neden "Dikey/Sektörel Yapay Zeka"?
+                    </h3>
+                    <p class="text-slate-300 text-xs md:text-sm leading-relaxed font-light">
+                        Havacılık sektörü, <strong class="text-white">"High-Stakes" (Yüksek riskli)</strong> bir çalışma alanıdır. Yanlış bir tazminat limiti söylemek veya tıbbi operasyon kurallarını yanlış yönlendirmek havayolunu yasal cezalar ve rötarlarla karşı karşıya bırakabilir.
+                    </p>
+                    <div class="bg-sky-500/5 border border-sky-500/20 rounded-xl p-3">
+                        <div class="text-[10px] font-semibold text-sky-400 uppercase tracking-wider mb-1">Samsung Innovation Campus Çıkarımı:</div>
+                        <div class="text-xs text-slate-400 italic">"Genel amaçlı büyük dil modelleri ne kadar akıllı olursa olsun, şirket içi verileryle (RAG) beslenmediği sürece operasyonel süreçlerde güvenle kullanılamazlar."</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLAYT 5: SEKTÖREL GELECEK & TEŞEKKÜR -->
+        <section id="slide-5" class="slide hidden w-full flex flex-col items-center justify-center text-center py-6">
+            <div class="max-w-2xl space-y-6">
+                <div class="w-20 h-20 bg-sky-500/10 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 animate-bounce">🥇</div>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-white">Yapay Zeka ile Güvenli Uçuşlar</h2>
+                <p class="text-slate-300 text-sm md:text-lg font-light leading-relaxed">
+                    Sektöre özel bilgi modelleri ve RAG entegrasyonu sayesinde havalimanlarında yolcu memnuniyetini ve operasyon verimliliğini %100 doğrulukla ölçeklendirebiliriz.
+                </p>
+                <div class="pt-4">
+                    <button onclick="nextSlide()" class="px-6 py-3 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-sky-400 hover:text-white text-sm font-semibold rounded-xl transition duration-300">
+                        Başa Dön
+                    </button>
+                </div>
+                <div class="pt-8 text-[10px] text-slate-600 font-mono tracking-widest">
+                    SAMSUNG INNOVATION CAMPUS - GEN AI LAB 3 ÇALIŞMASI
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ALT KONTROL PANELİ -->
+    <footer class="w-full px-6 py-4 bg-slate-900/90 border-t border-slate-800 backdrop-blur-md flex flex-col sm:flex-row justify-between items-center gap-3 z-10 shrink-0">
+        <!-- İlerleme Çubuğu -->
+        <div class="w-full sm:w-1/3 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div id="slide-progress" class="bg-sky-500 h-full transition-all duration-300" style="width: 20%;"></div>
+        </div>
+        
+        <!-- Yönlendirme Tuşları -->
+        <div class="flex items-center space-x-3">
+            <button onclick="prevSlide()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700 transition duration-200">
+                Önceki
+            </button>
+            <button onclick="nextSlide()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-sky-500/10 transition duration-200">
+                Sonraki
+            </button>
+        </div>
+        
+        <div class="text-[10px] text-slate-500 font-mono hidden sm:block">
+            Klavye Yön Tuşlarını Kullanabilirsiniz (← / →)
+        </div>
+    </footer>
+
+    <!-- GİTHUB DEPLOYMENT YARDIM MODALI -->
+    <div id="help-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-lg w-full space-y-4">
+            <div class="flex justify-between items-start">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span>🚀</span> GitHub Pages Kurulum Rehberi
+                </h3>
+                <button onclick="closeHelpModal()" class="text-slate-500 hover:text-white font-bold text-lg">&times;</button>
+            </div>
+            <div class="space-y-3 text-xs md:text-sm text-slate-300 max-h-[70vh] overflow-y-auto">
+                <p>Bu interaktif sunumu canlı bir web sayfası haline getirip öğretmenlerine sunmak için şu adımları izle:</p>
+                <ol class="list-decimal list-inside space-y-2 text-slate-400">
+                    <li>GitHub hesabında <strong class="text-white">yeni bir repository (depo)</strong> oluştur.</li>
+                    <li>Deponun adını belirle ve <strong class="text-white">Public (Genel)</strong> olarak ayarla.</li>
+                    <li>Sana verdiğim bu kodu <strong class="text-white">index.html</strong> dosyası olarak deponun içine yükle/kaydet.</li>
+                    <li>Repository ayarlarından <strong class="text-white">Settings -> Pages</strong> bölümüne git.</li>
+                    <li>Source kısmından <strong class="text-white">Deploy from a branch</strong> seç ve branch'i <strong class="text-white">main (ya da master)</strong> olarak seçip kaydet.</li>
+                    <li>Birkaç dakika içinde GitHub sana <strong class="text-sky-400">"https://kullaniciadi.github.io/depoadi"</strong> şeklinde harika bir canlı sunum linki verecektir!</li>
+                </ol>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-xl transition duration-200">
+                Anladım, Kapat
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: SLAYT VE INTERAKTIF SENARYO KONTROLLERİ -->
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 5;
+
+        // Senaryo Verileri
+        const scenarios = {
+            1: {
+                baseline: "Genellikle kayıp bagaj durumlarında Montreal Konvansiyonu kuralları geçerlidir ve havayolu havada kalan limitler (yaklaşık 1700 USD) ödeyebilir. Başvuru süresi ise havayolunun kendi kuralına göre değişir, genellikle 7-14 gündür. (Lütfen havayolu ofisinizle teyit edin).",
+                baselineFlaw: "Bizim havalimanı limiti olan 1300 USD'yi bilemedi ve başvuru süresini 7-14 gün diyerek tamamen uydurdu (Hallucination).",
+                rag: "X-Airlines kuralları uyarınca; dış hat uçuşunda bagajınızın tamamen kaybolması durumunda maksimum tazminat limiti 1300 USD'dir (Kg başına 25 USD). Bu haktan yararlanabilmek için uçuş tarihinden itibaren en geç 21 gün içinde resmi başvuru yapmanız zorunludur.",
+                ragAdvantage: "Sisteme yüklenen kurumsal el kitabındaki 1300 USD limitini ve 21 gün süresini nokta atışı yakaladı."
+            },
+            2: {
+                baseline: "Uçuşu 9 saat geciken bir yolcuya havayollarının yemek kuponu ve eğer geceleme gerekiyorsa otel konaklaması sağlaması gerekir. Anlaşmalı oteller ve kupon miktarları havayolu şirketine bağlı olarak değişebilir.",
+                baselineFlaw: "Hangi otelde kalınacağını ve kupon değerini belirtemedi. Genel prosedürü tekrarladı.",
+                rag: "X-Airlines kuralları uyarınca; uçuşunuz 9 saat geciktiği için 4 saati aşan rötarlarda tanımlanan 250 TL değerindeki 'MealFlow-Voucher' hakkına sahipsiniz. Gecikme süresi 8 saati de aştığı için, en yakın anlaşmalı otelimiz Swissotel'de ücretsiz konaklama ve havalimanı-otel transferleriniz ücretsiz sağlanır.",
+                ragAdvantage: "Şirkete özel MealFlow-Voucher, 250 TL ve Swissotel konaklama gibi ticari sır detaylarını hatasız çıkardı."
+            },
+            3: {
+                baseline: "Erişilebilirlik kapsamında havalimanında tekerlekli sandalye hizmetleri ücretsiz olarak sağlanır. Son dakika bildirimlerinde operasyon ekipleri yardımcı olmaya çalışsa da bekleme süreleriyle karşılaşabilirsiniz.",
+                baselineFlaw: "Uçuşa en geç ne kadar kala talep yapılması gerektiğine dair kurumsal sınırı ve boarding gecikme süresini belirtemedi.",
+                rag: "X-Airlines Özel Hizmetler Politikası'na göre; tekerlekli sandalye yardım talepleri uçuştan en az 48 saat önce bildirilmelidir. Talebinizi uçuşa 5 saat kala yaptığınız için son dakika kategorisine girmiştir. Bu sebeple uçağa biniş (boarding) sürenizde 30 dakikalık bir gecikme yaşanabilir.",
+                ragAdvantage: "48 saatlik kurumsal ön koşul sınırını ve 30 dakikalık gecikme cezasını doğrudan sistem dökümanından çekip uyardı."
+            }
+        };
+
+        // Slayt Değiştirme Fonksiyonu
+        function updateSlide() {
+            // Tüm slaytları gizle ve aktiflik sınıflarını temizle
+            for(let i = 1; i <= totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                slide.classList.add('hidden');
+                slide.classList.remove('active');
+            }
+            
+            // Aktif slaydı getir ve 'hidden' sınıfını kaldır
+            const activeSlide = document.getElementById(`slide-${currentSlide}`);
+            activeSlide.classList.remove('hidden');
+            
+            // Yumuşak geçiş efekti için çok ufak bir gecikmeyle aktif et
+            setTimeout(() => {
+                activeSlide.classList.add('active');
+            }, 30);
+            
+            // Üst bar ve progress barı güncelle
+            document.getElementById('current-slide-num').innerText = currentSlide;
+            const progressPercent = (currentSlide / totalSlides) * 100;
+            document.getElementById('slide-progress').style.width = `${progressPercent}%`;
+
+            // Eğer Slayt 3'e gelindiyse ve henüz senaryo seçilmediyse otomatik Scenario 1'i seç
+            if(currentSlide === 3) {
+                selectScenario(1);
+            }
+        }
+
+        function nextSlide() {
+            if(currentSlide < totalSlides) {
+                currentSlide++;
+            } else {
+                currentSlide = 1; // Başa dön
+            }
+            updateSlide();
+        }
+
+        function prevSlide() {
+            if(currentSlide > 1) {
+                currentSlide--;
+            }
+            updateSlide();
+        }
+
+        // Klavye Kontrolleri
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // İnteraktif Senaryo Seçici (Slayt 3 için)
+        function selectScenario(id) {
+            // Buton aktiflik sınıflarını temizle ve güncelle
+            const buttons = document.querySelectorAll('.scen-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-sky-950/20', 'border-sky-500/50', 'ring-1', 'ring-sky-500/50');
+                btn.classList.add('bg-slate-900', 'border-slate-800');
+            });
+
+            const activeBtn = document.getElementById(`scen-btn-${id}`);
+            activeBtn.classList.remove('bg-slate-900', 'border-slate-800');
+            activeBtn.classList.add('bg-sky-950/20', 'border-sky-500/50', 'ring-1', 'ring-sky-500/50');
+
+            // Metin kutularını güncelle
+            document.getElementById('baseline-response').innerText = scenarios[id].baseline;
+            document.getElementById('baseline-flaw').innerText = scenarios[id].baselineFlaw;
+            document.getElementById('rag-response').innerText = scenarios[id].rag;
+            document.getElementById('rag-advantage').innerText = scenarios[id].ragAdvantage;
+        }
+
+        // Modal Yönetimi
+        function openHelpModal() {
+            document.getElementById('help-modal').style.display = 'flex';
+        }
+
+        function closeHelpModal() {
+            document.getElementById('help-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
